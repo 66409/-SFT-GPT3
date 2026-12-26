@@ -1,6 +1,6 @@
 import json
 import time
-from datetime import datetime, timedelta
+from datetime import datetime
 from pathlib import Path
 
 from transformers import AutoTokenizer
@@ -26,21 +26,6 @@ def log(message):
     print(line, flush=True)
     with log_path.open("a", encoding="utf-8") as f:
         f.write(line + "\n")
-
-
-def wait_until_2am():
-    # 按本机时间计算。02:00 这一分钟启动就直接运行，之后启动则等到明天。
-    now = datetime.now().replace(second=0, microsecond=0)
-    target = now.replace(hour=2, minute=0)
-    if target < now:
-        target += timedelta(days=1)
-
-    log(f"计划于 {target:%Y-%m-%d %H:%M:%S} 开始加载模型")
-    while True:
-        remaining = (target - datetime.now()).total_seconds()
-        if remaining <= 0:
-            return
-        time.sleep(min(60, remaining))
 
 
 def format_duration(seconds):
@@ -114,14 +99,12 @@ class SFTdata(IterableDataset):
 
 
 def main():
-    # 等待前检查环境，避免到凌晨才发现缺少文件或 CUDA 不可用。
     if not torch.cuda.is_available():
         raise RuntimeError("CUDA 不可用，请检查 PyTorch 运行环境")
     for path in (Path(data_path), pretrained_path):
         if not path.is_file():
             raise FileNotFoundError(path)
 
-    wait_until_2am()
     log("开始加载模型")
     dataset = SFTdata(data_path)
     loader = DataLoader(dataset, batch_size=16, num_workers=0)
@@ -137,7 +120,7 @@ def main():
     GPT3.train()
     vocal_size = len(tokenizer)
 
-    # 等 GPU 完成初始化后再计时，排除定时等待、模型加载和最终保存。
+    # 只统计训练耗时，排除模型加载和最终保存。
     torch.cuda.synchronize(device)
     log("开始训练")
     start = time.perf_counter()

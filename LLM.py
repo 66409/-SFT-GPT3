@@ -109,22 +109,6 @@ if __name__=="__main__":
     token_embedding=nn.Embedding.from_pretrained(weight,freeze=True).cuda()  #使用分词器对应的训练好的词表
 
 
-    #设置定时启动
-    # import time
-    # from datetime import datetime
-    # if not torch.cuda.is_available():
-    #     raise RuntimeError("CUDA不可用，请检查运行环境")
-    # # 设置训练开始时间
-    # start_time = datetime(2026, 12, 21, 1, 0, 0)
-    # print(f"计划训练时间：{start_time}")
-    # while True:
-    #     remaining = (start_time - datetime.now()).total_seconds()
-    #     if remaining <= 0:
-    #         break
-    #     time.sleep(min(60, remaining))
-    # print("时间到了，开始训练！")
-
-
     model=Net().cuda()
     optimizer=torch.optim.AdamW(model.parameters(),
                                    lr=3e-4,betas=(0.9,0.95),eps=1e-8,weight_decay=0.1)

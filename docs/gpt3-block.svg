@@ -1,0 +1,132 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="1080" viewBox="0 0 1160 1080" role="img" aria-labelledby="title desc" xml:lang="zh-CN">
+  <title id="title">GPT3 32M 的 Transformer 结构</title>
+  <desc id="desc">从上往下读。左侧是整个模型，冻结的词嵌入加上可学习的位置嵌入，经过八个独立的块，再归一化并投影到词表。右侧展开一个 Pre-LN 块，两个 LayerNorm 分别位于因果自注意力和前馈网络之前。红色箭头把每个子层的输入直接送到对应的加法节点。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#344963"/>
+    </marker>
+    <marker id="skip" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 12 6 0 12Z" fill="#c54a33"/>
+    </marker>
+    <g id="sum">
+      <circle r="18" fill="#fff" stroke="#344963" stroke-width="2.5"/>
+      <path d="M-8 0H8 M0-8V8" fill="none" stroke="#344963" stroke-width="2.8" stroke-linecap="round"/>
+    </g>
+    <style>
+      text { font-family:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif; fill:#142d49; font-size:23px; text-anchor:middle }
+      .title { font-size:34px; font-weight:700; text-anchor:start }
+      .section { font-size:27px; font-weight:700 }
+      .bold { font-weight:600 }
+      .small { font-size:20px; fill:#455b73 }
+      .math { font-family:Consolas,"Liberation Mono",monospace; font-size:21px; fill:#344963 }
+      .wire,.line,.residual { fill:none; stroke-linejoin:round; stroke-linecap:round; stroke-width:2.6; stroke:#344963 }
+      .wire { marker-end:url(#arrow) }
+      .residual { stroke:#c54a33; marker-end:url(#skip); stroke-width:3.4 }
+      .resText { fill:#b13e29; font-family:Consolas,"Liberation Mono",monospace; font-size:23px; font-weight:700 }
+      .norm { fill:#fff3cc; stroke:#dabb64; stroke-width:1.8 }
+      .attention { fill:#ddf5ef; stroke:#64b9ab; stroke-width:1.8 }
+      .inkgreen { fill:#085e55 }
+      .ffn { fill:#f0ebff; stroke:#a593df; stroke-width:1.8 }
+      .purple { fill:#533b9d }
+      .io { fill:#eef4fe; stroke:#9bb6df; stroke-width:1.8 }
+    </style>
+  </defs>
+  <rect width="1160" height="1080" rx="18" fill="#fff"/>
+  <text class="title" x="44" y="64">GPT3 32M<tspan fill="#8da1bb">  /  </tspan>Transformer 结构</text>
+  <path class="residual" d="M951 53H995"/>
+  <text class="bold" x="1063" y="61" style="fill:#b13e29;font-size:21px">残差连接</text>
+  <path d="M44 94H1116" stroke="#d7e1ed" stroke-width="2"/>
+
+  <!-- Net.forward -->
+  <g id="model">
+    <text class="section" x="236" y="174">模型整体流程</text>
+    <text class="small" x="135" y="240">输入 token ID</text>
+    <text class="small" x="337" y="240">位置索引</text>
+    <path class="wire" d="M135 254V281"/>
+    <path class="wire" d="M337 254V281"/>
+    <rect class="io" x="43" y="284" width="184" height="94" rx="12"/>
+    <text class="bold" x="135" y="322">词嵌入</text>
+    <text class="small" x="135" y="354">冻结参数</text>
+    <rect class="io" x="245" y="284" width="184" height="94" rx="12"/>
+    <text class="bold" x="337" y="322">位置嵌入</text>
+    <text class="small" x="337" y="354">可学习</text>
+    <path class="wire" d="M135 379V410Q135 420 145 420H215"/>
+    <path class="wire" d="M337 379V410Q337 420 327 420H257"/>
+    <use href="#sum" x="236" y="420"/>
+    <path class="wire" d="M236 440V503"/>
+    <text class="math" x="329" y="477">[B, T, 512]</text>
+    <path d="M409 563H489" fill="none" stroke="#4d6da8" stroke-width="2.8" stroke-dasharray="6 6"/>
+    <rect x="82" y="530" width="308" height="112" rx="16" fill="#d6e1f4" stroke="#a6bcdf" stroke-width="2"/>
+    <rect x="70" y="518" width="332" height="112" rx="16" fill="#abc4ed" stroke="#7398d0" stroke-width="2"/>
+    <rect x="58" y="506" width="356" height="112" rx="16" fill="#214b87"/>
+    <text class="section" x="236" y="553" style="fill:#fff">Transformer 块 × 8</text>
+    <text x="236" y="589" style="fill:#e4efff;font-size:21px">各层参数独立</text>
+    <path class="wire" d="M236 645V695"/>
+    <rect class="norm" x="59" y="698" width="354" height="62" rx="12"/>
+    <text class="bold" x="236" y="737">LayerNorm</text>
+    <path class="wire" d="M236 762V807"/>
+    <rect class="io" x="59" y="810" width="354" height="90" rx="12"/>
+    <text class="bold" x="236" y="846">词表投影</text>
+    <text class="math" x="236" y="880">512 → 6400</text>
+    <path class="wire" d="M236 902V949"/>
+    <text class="bold" x="236" y="980">词表分数 logits</text>
+    <text class="math" x="236" y="1015">[B, T, 6400]</text>
+  </g>
+
+  <!-- Block.forward -->
+  <g id="block">
+    <rect x="488" y="123" width="628" height="920" rx="23" fill="#f7f9fd" stroke="#b7cbe7" stroke-width="2"/>
+    <circle cx="488" cy="563" r="5" fill="#4d6da8"/>
+    <text class="section" x="526" y="173" style="text-anchor:start">单个 Transformer 块</text>
+    <text class="bold" x="1030" y="172" style="fill:#214b87">Pre-LN</text>
+    <text x="770" y="220">输入 <tspan class="math">x</tspan></text>
+    <path class="wire" d="M770 231V262"/>
+    <path class="residual" d="M770 239H1041Q1055 239 1055 253V635Q1055 649 1041 649H791"/>
+    <circle cx="770" cy="239" r="5" fill="#c54a33"/>
+    <text class="resText" x="1023" y="451">x</text>
+
+    <!-- x1 = lorm1(x), Q/K/V each split into 8 heads -->
+    <rect class="norm" x="556" y="265" width="428" height="52" rx="10"/>
+    <text class="bold" x="770" y="299">LayerNorm 1</text>
+    <path class="line" d="M770 318V338H622 M770 338H918"/>
+    <path class="wire" d="M622 338V358"/>
+    <path class="wire" d="M770 338V358"/>
+    <path class="wire" d="M918 338V358"/>
+    <rect class="attention" x="556" y="361" width="132" height="49" rx="9"/>
+    <rect class="attention" x="704" y="361" width="132" height="49" rx="9"/>
+    <rect class="attention" x="852" y="361" width="132" height="49" rx="9"/>
+    <text class="bold inkgreen" x="622" y="394">Q 投影</text>
+    <text class="bold inkgreen" x="770" y="394">K 投影</text>
+    <text class="bold inkgreen" x="918" y="394">V 投影</text>
+    <path class="wire" d="M622 412V440"/>
+    <path class="wire" d="M770 412V440"/>
+    <path class="wire" d="M918 412V440"/>
+    <rect class="attention" x="556" y="443" width="428" height="80" rx="10"/>
+    <text class="bold inkgreen" x="770" y="475">因果自注意力</text>
+    <text class="small inkgreen" x="770" y="506">8 个头 × 64 维，屏蔽未来位置</text>
+    <path class="wire" d="M770 525V550"/>
+    <rect class="attention" x="556" y="553" width="428" height="52" rx="10"/>
+    <text class="bold inkgreen" x="770" y="587">合并多头 → 输出投影</text>
+    <path class="wire" d="M770 607V629"/>
+    <text class="math" x="709" y="635">score</text>
+    <use href="#sum" x="770" y="649"/>
+
+    <!-- x2 = x + score, x3 = lorm2(x2) -->
+    <path class="wire" d="M770 669V703"/>
+    <path class="residual" d="M770 681H1041Q1055 681 1055 695V929Q1055 943 1041 943H791"/>
+    <circle cx="770" cy="681" r="5" fill="#c54a33"/>
+    <text class="resText" x="1017" y="831">x2</text>
+    <text class="math" x="725" y="688">x2</text>
+    <rect class="norm" x="556" y="706" width="428" height="52" rx="10"/>
+    <text class="bold" x="770" y="740">LayerNorm 2</text>
+    <path class="wire" d="M770 760V786"/>
+    <rect class="ffn" x="556" y="789" width="428" height="104" rx="12"/>
+    <text class="bold purple" x="770" y="825">前馈网络 FFN</text>
+    <text class="math purple" x="770" y="868">512 → 2048 → <tspan font-weight="bold">GELU</tspan> → 512</text>
+    <path class="wire" d="M770 895V922"/>
+    <text class="math" x="725" y="919">x4</text>
+    <use href="#sum" x="770" y="943"/>
+    <path class="wire" d="M770 963V986"/>
+    <text x="770" y="1018">输出 <tspan class="math">x5 = x2 + x4</tspan></text>
+  </g>
+</svg>
