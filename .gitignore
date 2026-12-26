@@ -1,0 +1,23 @@
+# 私有数据与权重
+/data/
+*.bin
+*.jsonl
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.npy
+*.npz
+*.log
+
+# 本地环境
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.idea/
+.vscode/
+.ipynb_checkpoints/
+.env
+.env.*
